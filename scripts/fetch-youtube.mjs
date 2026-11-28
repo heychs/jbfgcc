@@ -1,5 +1,5 @@
 // 유튜브 채널의 최근 영상을 받아 src/data/youtube.json에 저장합니다. (빌드 직전에 실행)
-// - YOUTUBE_API_KEY가 있으면 YouTube Data API v3 (최대 MAX_VIDEOS개, 영상 길이 포함)
+// - YOUTUBE_API_KEY가 있으면 YouTube Data API v3 (재생목록 전체를 받아 날짜순 정렬, 영상 길이 포함)
 // - 없으면 채널 RSS 피드 (API 키 불필요, 최근 15개)
 // 실패하면 기존 파일을 그대로 두고 빌드를 계속합니다.
 import fs from 'node:fs';
@@ -11,7 +11,8 @@ const CHANNEL_ID = site.youtube.channelId;
 // 일부 공개(unlisted) 영상은 채널 업로드 목록/RSS에 나오지 않으므로 재생목록을 써야 합니다.
 const PLAYLIST_ID = site.youtube.playlistId?.trim() || '';
 const OUT = path.join('src/data/youtube.json');
-const MAX_VIDEOS = 200;
+// 재생목록은 '재생목록 순서'로 내려오므로(오래된 영상이 앞일 수 있음) 끝까지 받은 뒤 날짜로 정렬합니다.
+const MAX_PAGES = 100; // 안전장치: 50개 × 100쪽 = 5,000개
 const MIN_SECONDS = 60; // 이보다 짧은 영상(쇼츠 등)은 제외
 
 const decode = (s) =>
@@ -41,7 +42,7 @@ async function fromApi(key) {
   const uploads = PLAYLIST_ID || 'UU' + CHANNEL_ID.slice(2);
   const ids = [];
   let pageToken = '';
-  while (ids.length < MAX_VIDEOS) {
+  for (let page = 0; page < MAX_PAGES; page++) {
     const data = await getJson(
       `${api}/playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}&key=${key}${pageToken ? `&pageToken=${pageToken}` : ''}`,
     );
@@ -111,7 +112,8 @@ try {
   if (videos.length === 0) throw new Error(`${source}에서 영상을 하나도 받지 못했습니다`);
   videos.sort((a, b) => new Date(b.published) - new Date(a.published));
   fs.writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), source, videos }, null, 2) + '\n');
-  console.log(`[youtube] ${source}: ${videos.length}개 영상 저장`);
+  const d = (v) => v.published.slice(0, 10);
+  console.log(`[youtube] ${source}: ${videos.length}개 영상 저장 (최신 ${d(videos[0])}, 가장 오래된 ${d(videos.at(-1))})`);
 } catch (err) {
   console.warn(`[youtube] 가져오기 실패, 기존 데이터를 유지합니다: ${err.message}`);
 }

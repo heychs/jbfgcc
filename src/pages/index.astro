@@ -5,6 +5,7 @@ import LiveSection from '../components/LiveSection.astro';
 import LiteYouTube from '../components/LiteYouTube.astro';
 import WorshipTable from '../components/WorshipTable.astro';
 import MapBox from '../components/MapBox.astro';
+import Motto from '../components/Motto.astro';
 import site from '../data/site.json';
 import yt from '../data/youtube.json';
 import { url, formatDate, formatShortDate } from '../lib/url';
@@ -39,7 +40,7 @@ const quick = [
       </h1>
       <div class="motto">
         <span class="year">{site.year} 교회표어</span>
-        <p>“{site.motto}”</p>
+        <p><Motto text={site.motto} /></p>
       </div>
       <blockquote class="verse">
         <p>{site.verse.text}</p>

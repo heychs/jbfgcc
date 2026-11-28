@@ -10,7 +10,7 @@ interface Props {
   description?: string;
 }
 
-const { title, description = `${site.denomination} ${site.name} · ${site.motto}` } = Astro.props;
+const { title, description = `${site.denomination} ${site.name} · ${site.motto.replace(/,\s*/g, ', ')}` } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.nameEn}`;
 ---
 

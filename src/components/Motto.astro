@@ -1,0 +1,30 @@
+---
+// 교회표어를 쉼표 기준으로 줄을 나눠 보여줍니다.
+// 예: "한 영혼이 한 영혼을, 한 가정이 한 가정을 주님께 인도합시다"
+//   → “한 영혼이 한 영혼을,
+//      한 가정이 한 가정을 주님께 인도합시다”
+interface Props {
+  text: string;
+}
+const lines = Astro.props.text
+  .split(/,\s*/)
+  .map((s) => s.trim())
+  .filter(Boolean);
+const last = lines.length - 1;
+---
+
+{
+  lines.map((line, i) => (
+    <span class="motto-line">
+      {i === 0 && '“'}
+      {line}
+      {i < last ? ',' : '”'}
+    </span>
+  ))
+}
+
+<style>
+  .motto-line {
+    display: block;
+  }
+</style>

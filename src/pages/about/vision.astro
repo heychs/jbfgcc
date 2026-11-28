@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import Motto from '../../components/Motto.astro';
 import site from '../../data/site.json';
 ---
 
@@ -10,7 +11,7 @@ import site from '../../data/site.json';
     <div class="container narrow">
       <div class="block">
         <span class="eyebrow">{site.year} 교회표어</span>
-        <p class="motto">“{site.motto}”</p>
+        <p class="motto"><Motto text={site.motto} /></p>
       </div>
 
       <div class="block">

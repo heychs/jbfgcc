@@ -30,7 +30,20 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install poppler (주보 PDF → 이미지)
+      # 주보 PDF → 이미지: 변환 결과를 캐시해 두고, 새 PDF가 있을 때만 poppler를 설치합니다.
+      - name: Restore bulletin images
+        uses: actions/cache@v4
+        with:
+          path: public/generated/bulletins
+          key: bulletin-images-${{ hashFiles('public/uploads/bulletins/**') }}
+          restore-keys: bulletin-images-
+
+      - name: Check new bulletin PDFs
+        id: bulletins
+        run: node scripts/bulletin-images.mjs --check
+
+      - name: Install poppler
+        if: steps.bulletins.outputs.need == 'true'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
 
       - run: npm ci

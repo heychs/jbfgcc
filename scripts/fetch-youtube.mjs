@@ -71,10 +71,22 @@ async function fromApi(key) {
 }
 
 async function fromRss() {
-  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`);
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; church-site-builder/1.0)',
+      Accept: 'application/atom+xml, application/xml;q=0.9, */*;q=0.8',
+    },
+  });
   if (!res.ok) throw new Error(`RSS ${res.status}`);
   const xml = await res.text();
-  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
+  const entries = [...xml.matchAll(/<entry[\s>]([\s\S]*?)<\/entry>/g)];
+  if (entries.length === 0) {
+    console.warn(
+      `[youtube] RSS 응답에 영상이 없습니다 (status ${res.status}, ${res.headers.get('content-type')}, ${xml.length}자): ` +
+        xml.slice(0, 400).replace(/\s+/g, ' '),
+    );
+  }
+  return entries
     .map(([, e]) => {
       const pick = (re) => e.match(re)?.[1] ?? '';
       return {
@@ -93,6 +105,7 @@ try {
   const key = process.env.YOUTUBE_API_KEY;
   const source = key ? 'api' : 'rss';
   const videos = key ? await fromApi(key) : await fromRss();
+  if (videos.length === 0) throw new Error(`${source}에서 영상을 하나도 받지 못했습니다`);
   videos.sort((a, b) => new Date(b.published) - new Date(a.published));
   fs.writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), source, videos }, null, 2) + '\n');
   console.log(`[youtube] ${source}: ${videos.length}개 영상 저장`);

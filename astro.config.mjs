@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import rehypeBase from './src/lib/rehype-base.mjs';
 
 // GitHub Pages 기본 주소: https://heychs.github.io/jbfgcc
@@ -13,6 +14,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   markdown: {
     // CMS가 본문에 넣는 /uploads/... 경로 앞에 BASE를 붙여 줍니다.
-    rehypePlugins: [[rehypeBase, { base: BASE }]],
+    processor: unified({ rehypePlugins: [[rehypeBase, { base: BASE }]] }),
   },
 });

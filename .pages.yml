@@ -1,0 +1,154 @@
+# Pages CMS 설정
+# https://app.pagescms.org 에서 GitHub로 로그인한 뒤 이 레포를 선택하면 아래 항목을 편집 화면에서 수정할 수 있습니다.
+# 저장하면 레포에 커밋되고, GitHub Actions가 자동으로 사이트를 다시 배포합니다.
+media:
+  - name: images
+    label: 이미지
+    input: public/uploads/images
+    output: /uploads/images
+    categories: [image]
+  - name: bulletins
+    label: 주보 PDF
+    input: public/uploads/bulletins
+    output: /uploads/bulletins
+    extensions: [pdf]
+
+content:
+  - name: bulletins
+    label: 금주의 주보
+    type: collection
+    path: src/content/bulletins
+    filename: "{year}-{month}-{day}-{hour}{minute}.md"
+    view:
+      fields: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: date
+        label: 주보 날짜 (주일)
+        type: date
+        required: true
+      - name: pdf
+        label: 주보 PDF 파일
+        type: file
+        required: true
+        options:
+          media: bulletins
+      - name: title
+        label: 제목 (비워두면 "○년 ○월 ○일 주보")
+        type: string
+      - name: body
+        label: 메모 (선택)
+        type: rich-text
+        options:
+          media: images
+
+  - name: notices
+    label: 공지사항
+    type: collection
+    path: src/content/notices
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    view:
+      fields: [title, date, pinned]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: date
+        label: 날짜
+        type: date
+        required: true
+      - name: pinned
+        label: 상단 고정
+        type: boolean
+        default: false
+      - name: body
+        label: 내용
+        type: rich-text
+        options:
+          media: images
+
+  - name: greeting
+    label: 담임목사 인사말
+    type: file
+    path: src/content/pages/greeting.md
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: body
+        label: 내용
+        type: rich-text
+        options:
+          media: images
+
+  - name: site
+    label: 교회 기본정보
+    type: file
+    path: src/data/site.json
+    format: json
+    fields:
+      - { name: name, label: 교회명, type: string, required: true }
+      - { name: nameEn, label: 영문 교회명, type: string }
+      - { name: denomination, label: 교단명, type: string }
+      - { name: pastor, label: 담임목사, type: string }
+      - { name: year, label: 표어 연도, type: number }
+      - { name: motto, label: 교회표어, type: string }
+      - name: goals
+        label: 올해 교회 목표
+        type: string
+        list: true
+      - name: verse
+        label: 성경 말씀
+        type: object
+        fields:
+          - { name: text, label: 본문, type: text }
+          - { name: ref, label: 출처, type: string }
+      - name: heroImage
+        label: 메인 배경 이미지 (비워두면 기본 배경)
+        type: image
+        options:
+          media: images
+      - { name: phone, label: 대표전화, type: string }
+      - { name: address, label: 주소, type: string }
+      - name: youtube
+        label: 유튜브
+        type: object
+        fields:
+          - { name: channelId, label: 채널 ID, type: string }
+          - { name: handle, label: 핸들, type: string }
+      - name: live
+        label: 실시간 예배
+        type: object
+        fields:
+          - { name: title, label: 예배명, type: string }
+          - { name: label, label: 표시 시간, type: string }
+          - name: windows
+            label: 생방송 표시 시간대 (한국 시간, 요일 0=주일)
+            type: object
+            list: true
+            fields:
+              - { name: day, label: 요일, type: number }
+              - { name: start, label: 시작 (HH:MM), type: string }
+              - { name: end, label: 끝 (HH:MM), type: string }
+      - name: worship
+        label: 예배 시간표
+        type: object
+        list: true
+        fields:
+          - { name: group, label: 구분, type: string }
+          - name: items
+            label: 예배
+            type: object
+            list: true
+            fields:
+              - { name: name, label: 예배명, type: string }
+              - { name: time, label: 시간, type: string }
+              - { name: note, label: 비고, type: string }
+              - { name: live, label: 온라인 중계, type: boolean }

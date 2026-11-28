@@ -1,0 +1,117 @@
+---
+import site from '../data/site.json';
+import { url } from '../lib/url';
+
+const youtube = `https://www.youtube.com/channel/${site.youtube.channelId}`;
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <div class="about">
+      <p class="name">{site.name}</p>
+      <p class="en">{site.nameEn}</p>
+      <p class="denom">{site.denomination} · 담임목사 {site.pastor}</p>
+    </div>
+    <dl class="info">
+      <div><dt>주소</dt><dd>{site.address}</dd></div>
+      <div><dt>전화</dt><dd><a href={`tel:${site.phone.replace(/-/g, '')}`}>{site.phone}</a></dd></div>
+      <div><dt>유튜브</dt><dd><a href={youtube} target="_blank" rel="noopener">{site.youtube.handle}</a></dd></div>
+    </dl>
+    <nav class="links" aria-label="바로가기">
+      <a href={url('/worship/')}>예배안내</a>
+      <a href={url('/bulletin/')}>금주의 주보</a>
+      <a href={url('/about/location/')}>찾아오시는 길</a>
+    </nav>
+  </div>
+  <div class="container copy">© {new Date().getFullYear()} {site.name}. All rights reserved.</div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--navy-900);
+    color: rgb(255 255 255 / 72%);
+    font-size: 0.92rem;
+    padding: 48px 0 28px;
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: 1.1fr 1.6fr auto;
+    gap: 32px;
+    align-items: start;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .en {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  .info {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .info div {
+    display: flex;
+    gap: 14px;
+  }
+
+  dt {
+    width: 52px;
+    flex: none;
+    color: rgb(255 255 255 / 45%);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  a {
+    color: rgb(255 255 255 / 85%);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: #fff;
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .copy {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 10%);
+    font-size: 0.8rem;
+    color: rgb(255 255 255 / 45%);
+  }
+
+  @media (max-width: 760px) {
+    .inner {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .links {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+  }
+</style>

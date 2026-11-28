@@ -1,0 +1,53 @@
+---
+import site from '../data/site.json';
+
+interface Props {
+  height?: number;
+}
+const { height = 360 } = Astro.props;
+const q = encodeURIComponent(site.address);
+const links = [
+  { label: '네이버 지도', href: `https://map.naver.com/p/search/${q}` },
+  { label: '카카오맵', href: `https://map.kakao.com/link/search/${q}` },
+  { label: '구글 지도', href: `https://www.google.com/maps/search/?api=1&query=${q}` },
+];
+---
+
+<div class="map">
+  <iframe
+    src={`https://maps.google.com/maps?q=${q}&z=16&hl=ko&output=embed`}
+    style={`height:${height}px`}
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    title={`${site.name} 위치 지도`}></iframe>
+  <div class="links">
+    {
+      links.map((l) => (
+        <a class="btn btn-outline" href={l.href} target="_blank" rel="noopener">
+          {l.label}
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  iframe {
+    width: 100%;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--surface-alt);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .links .btn {
+    padding: 9px 16px;
+    font-size: 0.9rem;
+  }
+</style>

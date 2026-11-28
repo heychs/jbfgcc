@@ -1,0 +1,536 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LiveSection from '../components/LiveSection.astro';
+import LiteYouTube from '../components/LiteYouTube.astro';
+import WorshipTable from '../components/WorshipTable.astro';
+import MapBox from '../components/MapBox.astro';
+import site from '../data/site.json';
+import yt from '../data/youtube.json';
+import { url, formatDate, formatShortDate } from '../lib/url';
+import { bulletinImages } from '../lib/bulletin.mjs';
+
+const notices = (await getCollection('notices'))
+  .sort((a, b) => Number(b.data.pinned) - Number(a.data.pinned) || b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 5);
+
+const bulletin = (await getCollection('bulletins')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0];
+const bulletinCover = bulletin ? bulletinImages(bulletin.data.pdf)[0] : undefined;
+
+const videos = (yt.videos as { id: string; title: string; published: string; thumbnail: string }[]).slice(1, 5);
+
+const quick = [
+  { label: '실시간 예배', href: '/worship/live/', icon: 'M8 5v14l11-7z' },
+  { label: '예배안내', href: '/worship/', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v6l5 3 1-1.7-4-2.3z' },
+  { label: '금주의 주보', href: '/bulletin/', icon: 'M6 2h9l5 5v15H6zM14 3v5h5M9 13h8M9 17h8' },
+  { label: '온택트 예배', href: '/worship/sermons/', icon: 'M3 5h18v12H3zM8 21h8M12 17v4' },
+  { label: '공지사항', href: '/news/', icon: 'M4 10v4h3l6 4V6L7 10zM16 9a4 4 0 0 1 0 6' },
+  { label: '찾아오시는 길', href: '/about/location/', icon: 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z' },
+];
+---
+
+<Base>
+  <section class="hero" style={site.heroImage ? `--hero-img:url('${url(site.heroImage)}')` : undefined}>
+    <div class="container hero-inner">
+      <p class="denom">{site.denomination}</p>
+      <h1>
+        <span class="ko">{site.name}</span>
+        <span class="en">{site.nameEn}</span>
+      </h1>
+      <div class="motto">
+        <span class="year">{site.year} 교회표어</span>
+        <p>“{site.motto}”</p>
+      </div>
+      <blockquote class="verse">
+        <p>{site.verse.text}</p>
+        <cite>{site.verse.ref}</cite>
+      </blockquote>
+      <div class="cta">
+        <a class="btn btn-primary" href={url('/worship/live/')}><span class="live-dot"></span> 실시간 예배</a>
+        <a class="btn btn-ghost" href={url('/worship/')}>예배 안내</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <LiveSection />
+    </div>
+  </section>
+
+  <nav class="quick container" aria-label="바로가기">
+    {
+      quick.map((q) => (
+        <a href={url(q.href)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={q.icon} />
+          </svg>
+          <span>{q.label}</span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <section class="section goals-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">{site.year} Church Goals</span>
+          <h2>올해 교회 목표</h2>
+        </div>
+        <a class="more" href={url('/about/vision/')}>비전과 표어 →</a>
+      </div>
+      <ol class="goals">
+        {
+          site.goals.map((g, i) => (
+            <li class="card">
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <p>{g}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container news-grid">
+      <div>
+        <div class="section-head">
+          <h2>공지사항</h2>
+          <a class="more" href={url('/news/')}>전체보기 →</a>
+        </div>
+        {
+          notices.length ? (
+            <ul class="notice-list card">
+              {notices.map((n) => (
+                <li>
+                  <a href={url(`/news/${n.id}/`)}>
+                    {n.data.pinned && <span class="pin">공지</span>}
+                    <span class="t">{n.data.title}</span>
+                    <time datetime={n.data.date.toISOString()}>{formatShortDate(n.data.date)}</time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="empty">등록된 공지사항이 없습니다.</p>
+          )
+        }
+      </div>
+      <div>
+        <div class="section-head">
+          <h2>금주의 주보</h2>
+          <a class="more" href={url('/bulletin/')}>지난 주보 →</a>
+        </div>
+        {
+          bulletin ? (
+            <a class="bulletin card" href={url(`/bulletin/${bulletin.id}/`)}>
+              {bulletinCover ? (
+                <img src={url(bulletinCover)} alt={`${formatDate(bulletin.data.date)} 주보 표지`} loading="lazy" />
+              ) : (
+                <span class="bulletin-ph">PDF</span>
+              )}
+              <span class="bulletin-meta">
+                <strong>{bulletin.data.title ?? `${formatDate(bulletin.data.date)} 주보`}</strong>
+                <span>주보 보기 →</span>
+              </span>
+            </a>
+          ) : (
+            <p class="empty">이번 주 주보가 아직 올라오지 않았습니다.</p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    videos.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Ontact Worship</span>
+              <h2>지난 예배 영상</h2>
+            </div>
+            <a class="more" href={url('/worship/sermons/')}>전체보기 →</a>
+          </div>
+          <div class="videos">
+            {videos.map((v) => (
+              <article>
+                <LiteYouTube id={v.id} title={v.title} thumbnail={v.thumbnail} />
+                <h3>{v.title}</h3>
+                <time datetime={v.published}>{formatDate(v.published)}</time>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section-alt">
+    <div class="container visit-grid">
+      <div>
+        <div class="section-head">
+          <h2>예배 시간</h2>
+          <a class="more" href={url('/worship/')}>자세히 →</a>
+        </div>
+        <WorshipTable compact />
+      </div>
+      <div>
+        <div class="section-head">
+          <h2>오시는 길</h2>
+          <a class="more" href={url('/about/location/')}>자세히 →</a>
+        </div>
+        <MapBox height={300} />
+        <p class="addr">
+          {site.address}<br />
+          <a href={`tel:${site.phone.replace(/-/g, '')}`}>{site.phone}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    color: #fff;
+    background:
+      linear-gradient(180deg, rgb(20 28 48 / 55%), rgb(20 28 48 / 85%)),
+      var(--hero-img, radial-gradient(900px 500px at 85% 10%, rgb(184 147 90 / 35%), transparent 60%)),
+      linear-gradient(160deg, #10172a 0%, #1f2c4f 55%, #2b3a63 100%);
+    background-size: cover;
+    background-position: center;
+    padding: clamp(72px, 12vw, 132px) 0 clamp(64px, 10vw, 112px);
+    overflow: hidden;
+  }
+
+  .hero-inner {
+    max-width: 880px;
+    text-align: center;
+  }
+
+  .denom {
+    margin: 0 0 14px;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    color: var(--gold-soft);
+  }
+
+  h1 {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h1 .ko {
+    font-family: var(--font-serif);
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  h1 .en {
+    font-size: clamp(0.68rem, 1.6vw, 0.9rem);
+    letter-spacing: 0.22em;
+    font-weight: 500;
+    color: rgb(255 255 255 / 70%);
+  }
+
+  .motto {
+    margin: 40px auto 0;
+    padding-top: 28px;
+    border-top: 1px solid rgb(255 255 255 / 18%);
+    max-width: 680px;
+  }
+
+  .year {
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    color: var(--gold-soft);
+  }
+
+  .motto p {
+    margin: 8px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
+  .verse {
+    margin: 26px auto 0;
+    max-width: 640px;
+    color: rgb(255 255 255 / 75%);
+    font-size: clamp(0.92rem, 2vw, 1.02rem);
+  }
+
+  .verse p {
+    margin: 0;
+  }
+
+  .verse cite {
+    display: block;
+    margin-top: 6px;
+    font-style: normal;
+    font-size: 0.85rem;
+    color: var(--gold-soft);
+  }
+
+  .cta {
+    margin-top: 36px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .quick {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-top: -8px;
+  }
+
+  .quick a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 22px 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition:
+      border-color 0.15s,
+      transform 0.15s;
+  }
+
+  .quick a:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .quick svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .goals {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .goals li {
+    padding: 28px 26px;
+  }
+
+  .num {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .goals p {
+    margin: 10px 0 0;
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .news-grid,
+  .visit-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 40px;
+  }
+
+  .visit-grid {
+    grid-template-columns: 1fr 1.2fr;
+  }
+
+  .notice-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 22px;
+  }
+
+  .notice-list li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .notice-list a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 0;
+    text-decoration: none;
+  }
+
+  .notice-list .t {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .notice-list a:hover .t {
+    color: var(--gold);
+  }
+
+  .notice-list time {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pin {
+    flex: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--navy-700);
+    border-radius: 6px;
+    padding: 2px 7px;
+  }
+
+  .bulletin {
+    display: flex;
+    gap: 18px;
+    padding: 18px;
+    text-decoration: none;
+    align-items: center;
+  }
+
+  .bulletin img,
+  .bulletin-ph {
+    width: 120px;
+    aspect-ratio: 1 / 1.414;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    flex: none;
+  }
+
+  .bulletin-ph {
+    display: grid;
+    place-items: center;
+    background: var(--surface-alt);
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .bulletin-meta {
+    display: grid;
+    gap: 6px;
+  }
+
+  .bulletin-meta span {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .videos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .videos h3 {
+    margin: 12px 0 2px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .videos time {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .addr {
+    margin: 14px 0 0;
+    color: var(--ink-soft);
+  }
+
+  .addr a {
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .quick {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .videos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .news-grid,
+    .visit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .goals {
+      grid-template-columns: 1fr;
+    }
+
+    .goals li {
+      padding: 20px 22px;
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .goals p {
+      margin: 0;
+    }
+
+    .quick a {
+      padding: 16px 6px;
+      font-size: 0.86rem;
+    }
+
+    .quick svg {
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .videos {
+      gap: 16px 12px;
+    }
+
+    .videos h3 {
+      font-size: 0.88rem;
+    }
+  }
+</style>

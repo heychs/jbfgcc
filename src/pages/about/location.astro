@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import MapBox from '../../components/MapBox.astro';
+import site from '../../data/site.json';
+---
+
+<Base title="찾아오시는 길">
+  <PageHeader eyebrow="Location" title="찾아오시는 길" />
+  <section class="section">
+    <div class="container">
+      <MapBox height={440} />
+      <dl class="info card">
+        <div>
+          <dt>주소</dt>
+          <dd>{site.address}</dd>
+        </div>
+        <div>
+          <dt>전화</dt>
+          <dd><a href={`tel:${site.phone.replace(/-/g, '')}`}>{site.phone}</a></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .info {
+    margin: 28px 0 0;
+    padding: 8px 24px;
+  }
+
+  .info div {
+    display: flex;
+    gap: 20px;
+    padding: 14px 0;
+  }
+
+  .info div + div {
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    width: 56px;
+    flex: none;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+</style>

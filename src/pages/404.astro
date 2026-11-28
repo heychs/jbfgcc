@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="페이지를 찾을 수 없습니다">
+  <section class="section">
+    <div class="container" style="text-align:center;padding:60px 0">
+      <h1>페이지를 찾을 수 없습니다</h1>
+      <p style="color:var(--ink-soft)">주소가 바뀌었거나 삭제된 페이지입니다.</p>
+      <a class="btn btn-primary" href={url('/')} style="margin-top:20px">홈으로</a>
+    </div>
+  </section>
+</Base>

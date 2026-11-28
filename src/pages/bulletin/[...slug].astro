@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BulletinView from '../../components/BulletinView.astro';
+import { url, formatDate } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('bulletins')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return all.map((b, i) => ({
+    params: { slug: b.id },
+    props: { bulletin: b, newer: all[i - 1], older: all[i + 1] },
+  }));
+}
+
+const { bulletin, newer, older } = Astro.props;
+const label = (b: typeof bulletin) => b.data.title || `${formatDate(b.data.date)} 주보`;
+---
+
+<Base title={label(bulletin)}>
+  <PageHeader eyebrow="Weekly Bulletin" title="주보" />
+  <section class="section">
+    <div class="container narrow">
+      <BulletinView bulletin={bulletin} />
+      <nav class="pager">
+        {older ? <a href={url(`/bulletin/${older.id}/`)}>← {label(older)}</a> : <span></span>}
+        <a href={url('/bulletin/')}>최신 주보</a>
+        {newer ? <a href={url(`/bulletin/${newer.id}/`)}>{label(newer)} →</a> : <span></span>}
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .narrow {
+    max-width: 880px;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    margin-top: 36px;
+    font-size: 0.92rem;
+  }
+
+  .pager a {
+    text-decoration: none;
+    color: var(--ink-soft);
+  }
+
+  .pager a:hover {
+    color: var(--ink);
+  }
+
+  .pager a:last-child {
+    text-align: right;
+  }
+</style>

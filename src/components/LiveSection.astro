@@ -1,0 +1,186 @@
+---
+// 실시간 예배 영역
+// - 예배 시간대(site.json live.windows, 한국 시간)에는 채널의 현재 생방송을 바로 재생
+// - 그 외에는 가장 최근 예배 영상과 다음 실시간 예배 안내를 보여줌
+import LiteYouTube from './LiteYouTube.astro';
+import site from '../data/site.json';
+import yt from '../data/youtube.json';
+import { formatDate } from '../lib/url';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const channelId = site.youtube.channelId;
+const liveUrl = `https://www.youtube.com/channel/${channelId}/live`;
+const channelUrl = `https://www.youtube.com/channel/${channelId}`;
+const latest = (yt.videos as { id: string; title: string; published: string; thumbnail: string }[])[0];
+---
+
+<div class:list={['live-section', { compact }]}>
+  <div class="player">
+    <div class="live-on video-frame">
+      <iframe
+        data-src={`https://www.youtube.com/embed/live_stream?channel=${channelId}&rel=0`}
+        title={`${site.name} 실시간 예배`}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen></iframe>
+    </div>
+    <div class="live-off">
+      {
+        latest ? (
+          <LiteYouTube id={latest.id} title={latest.title} thumbnail={latest.thumbnail} />
+        ) : (
+          <div class="video-frame placeholder">
+            <span>{site.name} 예배 영상</span>
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="live-on">
+      <span class="badge live"><span class="live-dot"></span>LIVE</span>
+      <h3>{site.live.title} 실시간 예배</h3>
+      <p>지금 {site.name} 예배가 진행 중입니다. 화면이 보이지 않으면 유튜브에서 바로 참여해 주세요.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href={liveUrl} target="_blank" rel="noopener">유튜브에서 보기</a>
+      </div>
+    </div>
+    <div class="live-off">
+      <span class="badge">다음 실시간 예배</span>
+      <h3>{site.live.label}</h3>
+      <p class="sub">{site.live.title}</p>
+      {
+        latest && (
+          <p class="latest">
+            <span>최근 예배 영상</span>
+            <strong>{latest.title}</strong>
+            <time datetime={latest.published}>{formatDate(latest.published)}</time>
+          </p>
+        )
+      }
+      <div class="btns">
+        <a class="btn btn-outline" href={channelUrl} target="_blank" rel="noopener">유튜브 채널</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  if ((window as any).__isLive) {
+    document.querySelectorAll<HTMLIFrameElement>('.live-section iframe[data-src]').forEach((f) => {
+      f.src = f.dataset.src!;
+    });
+  }
+</script>
+
+<style>
+  .live-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+  }
+
+  .live-on {
+    display: none;
+  }
+
+  :global(.is-live) .live-on {
+    display: block;
+  }
+
+  :global(.is-live) .live-off {
+    display: none;
+  }
+
+  .placeholder {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--navy-800), var(--navy-700));
+    color: rgb(255 255 255 / 70%);
+    font-family: var(--font-serif);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: #7a5a2b;
+    margin-bottom: 14px;
+  }
+
+  .badge.live {
+    background: var(--live);
+    color: #fff;
+  }
+
+  .badge.live .live-dot {
+    background: #fff;
+    animation: blink 1.2s infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  h3 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0 0 8px;
+    color: var(--ink-soft);
+  }
+
+  .sub {
+    font-size: 1.05rem;
+  }
+
+  .latest {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 2px;
+    font-size: 0.92rem;
+  }
+
+  .latest span,
+  .latest time {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .latest strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  @media (max-width: 860px) {
+    .live-section {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BulletinView from '../../components/BulletinView.astro';
+import { url, formatDate } from '../../lib/url';
+
+const bulletins = (await getCollection('bulletins')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const [latest, ...past] = bulletins;
+---
+
+<Base title="금주의 주보">
+  <PageHeader eyebrow="Weekly Bulletin" title="금주의 주보" />
+  <section class="section">
+    <div class="container layout">
+      <div>
+        {latest ? <BulletinView bulletin={latest} /> : <p class="empty">등록된 주보가 없습니다.</p>}
+      </div>
+      {
+        past.length > 0 && (
+          <aside>
+            <h2>지난 주보</h2>
+            <ul class="card">
+              {past.map((b) => (
+                <li>
+                  <a href={url(`/bulletin/${b.id}/`)}>{b.data.title || `${formatDate(b.data.date)} 주보`}</a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .layout > div:only-child {
+    grid-column: 1 / -1;
+    max-width: 880px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  aside {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+
+  aside h2 {
+    font-size: 1.05rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 6px 18px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  li a {
+    display: block;
+    padding: 11px 0;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  li a:hover {
+    color: var(--gold);
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    aside {
+      position: static;
+    }
+  }
+</style>

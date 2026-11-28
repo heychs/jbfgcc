@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+# 빌드 시 주보 PDF에서 자동 생성되는 이미지
+public/generated/

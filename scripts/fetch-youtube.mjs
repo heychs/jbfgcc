@@ -1,0 +1,101 @@
+// 유튜브 채널의 최근 영상을 받아 src/data/youtube.json에 저장합니다. (빌드 직전에 실행)
+// - YOUTUBE_API_KEY가 있으면 YouTube Data API v3 (최대 MAX_VIDEOS개, 영상 길이 포함)
+// - 없으면 채널 RSS 피드 (API 키 불필요, 최근 15개)
+// 실패하면 기존 파일을 그대로 두고 빌드를 계속합니다.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const site = JSON.parse(fs.readFileSync('src/data/site.json', 'utf8'));
+const CHANNEL_ID = site.youtube.channelId;
+const OUT = path.join('src/data/youtube.json');
+const MAX_VIDEOS = 200;
+const MIN_SECONDS = 60; // 이보다 짧은 영상(쇼츠 등)은 제외
+
+const decode = (s) =>
+  s
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+
+function parseDuration(iso = '') {
+  const m = iso.match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!m) return 0;
+  const [, d = 0, h = 0, mi = 0, s = 0] = m.map((v) => Number(v || 0));
+  return d * 86400 + h * 3600 + mi * 60 + s;
+}
+
+async function getJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
+async function fromApi(key) {
+  const api = 'https://www.googleapis.com/youtube/v3';
+  const uploads = 'UU' + CHANNEL_ID.slice(2);
+  const ids = [];
+  let pageToken = '';
+  while (ids.length < MAX_VIDEOS) {
+    const data = await getJson(
+      `${api}/playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}&key=${key}${pageToken ? `&pageToken=${pageToken}` : ''}`,
+    );
+    ids.push(...data.items.map((i) => i.contentDetails.videoId));
+    if (!data.nextPageToken) break;
+    pageToken = data.nextPageToken;
+  }
+  const videos = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const data = await getJson(
+      `${api}/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=${ids.slice(i, i + 50).join(',')}&key=${key}`,
+    );
+    for (const v of data.items) {
+      if (v.snippet.liveBroadcastContent !== 'none') continue; // 방송 중·예정 영상 제외
+      if (v.status?.privacyStatus && v.status.privacyStatus !== 'public') continue;
+      const duration = parseDuration(v.contentDetails.duration);
+      if (duration > 0 && duration < MIN_SECONDS) continue;
+      const t = v.snippet.thumbnails;
+      videos.push({
+        id: v.id,
+        title: v.snippet.title,
+        published: v.liveStreamingDetails?.actualStartTime ?? v.snippet.publishedAt,
+        thumbnail: (t.maxres ?? t.standard ?? t.high ?? t.medium ?? t.default).url,
+        duration,
+        wasLive: Boolean(v.liveStreamingDetails),
+      });
+    }
+  }
+  return videos;
+}
+
+async function fromRss() {
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`);
+  if (!res.ok) throw new Error(`RSS ${res.status}`);
+  const xml = await res.text();
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
+    .map(([, e]) => {
+      const pick = (re) => e.match(re)?.[1] ?? '';
+      return {
+        id: pick(/<yt:videoId>([^<]+)<\/yt:videoId>/),
+        title: decode(pick(/<title>([^<]*)<\/title>/)),
+        published: pick(/<published>([^<]+)<\/published>/),
+        thumbnail: pick(/<media:thumbnail url="([^"]+)"/),
+        link: pick(/<link rel="alternate" href="([^"]+)"/),
+      };
+    })
+    .filter((v) => v.id && !v.link.includes('/shorts/'))
+    .map(({ link, ...v }) => v);
+}
+
+try {
+  const key = process.env.YOUTUBE_API_KEY;
+  const source = key ? 'api' : 'rss';
+  const videos = key ? await fromApi(key) : await fromRss();
+  videos.sort((a, b) => new Date(b.published) - new Date(a.published));
+  fs.writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), source, videos }, null, 2) + '\n');
+  console.log(`[youtube] ${source}: ${videos.length}개 영상 저장`);
+} catch (err) {
+  console.warn(`[youtube] 가져오기 실패, 기존 데이터를 유지합니다: ${err.message}`);
+}

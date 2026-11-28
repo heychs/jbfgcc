@@ -1,0 +1,84 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { bulletinImages } from '../lib/bulletin.mjs';
+import { url, formatDate } from '../lib/url';
+
+interface Props {
+  bulletin: CollectionEntry<'bulletins'>;
+}
+const { bulletin } = Astro.props;
+const title = bulletin.data.title || `${formatDate(bulletin.data.date)} 주보`;
+const images = bulletinImages(bulletin.data.pdf);
+const pdf = url(bulletin.data.pdf);
+const { Content } = await render(bulletin);
+---
+
+<article class="bulletin">
+  <header>
+    <h2>{title}</h2>
+    <a class="btn btn-outline" href={pdf} target="_blank" rel="noopener" download>PDF 내려받기</a>
+  </header>
+  <div class="prose memo"><Content /></div>
+  {
+    images.length ? (
+      <div class="pages">
+        {images.map((src, i) => (
+          <img src={url(src)} alt={`${title} ${i + 1}쪽`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+        ))}
+      </div>
+    ) : (
+      <object class="pdf" data={pdf} type="application/pdf" aria-label={title}>
+        <p class="empty">
+          이 기기에서는 미리보기가 지원되지 않습니다. <a href={pdf}>PDF로 보기</a>
+        </p>
+      </object>
+    )
+  }
+</article>
+
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 3vw, 1.6rem);
+  }
+
+  .memo:empty {
+    display: none;
+  }
+
+  .memo {
+    margin-bottom: 20px;
+  }
+
+  .pages {
+    display: grid;
+    gap: 16px;
+  }
+
+  .pages img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    background: #fff;
+  }
+
+  .pdf {
+    width: 100%;
+    height: min(80vh, 1100px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+</style>

@@ -1,0 +1,166 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import LiteYouTube from '../../components/LiteYouTube.astro';
+import site from '../../data/site.json';
+import yt from '../../data/youtube.json';
+import { formatDate } from '../../lib/url';
+
+const videos = yt.videos as { id: string; title: string; published: string; thumbnail: string }[];
+const PAGE = 24;
+---
+
+<Base title="온택트 예배">
+  <PageHeader eyebrow="Ontact Worship" title="온택트 예배" description="지난 예배와 설교 영상을 다시 보실 수 있습니다." />
+  <section class="section">
+    <div class="container">
+      {
+        videos.length ? (
+          <>
+            <div class="toolbar">
+              <input type="search" id="q" placeholder="제목으로 찾기 (예: 주일, 수요, 본문)" aria-label="영상 검색" />
+              <span class="count" id="count">{videos.length}개 영상</span>
+            </div>
+            <div class="grid" id="grid" data-page={PAGE}>
+              {videos.map((v, i) => (
+                <article data-title={v.title.toLowerCase()} hidden={i >= PAGE}>
+                  <LiteYouTube id={v.id} title={v.title} thumbnail={v.thumbnail} />
+                  <h3>{v.title}</h3>
+                  <time datetime={v.published}>{formatDate(v.published)}</time>
+                </article>
+              ))}
+            </div>
+            <p class="empty" id="none" hidden>
+              검색 결과가 없습니다.
+            </p>
+            <div class="more-wrap">
+              <button class="btn btn-outline" id="more" type="button" hidden={videos.length <= PAGE}>
+                더 보기
+              </button>
+            </div>
+          </>
+        ) : (
+          <p class="empty">영상 목록을 불러오는 중입니다. 잠시 후 다시 확인해 주세요.</p>
+        )
+      }
+      <p class="channel">
+        모든 영상은 <a href={`https://www.youtube.com/channel/${site.youtube.channelId}/videos`} target="_blank" rel="noopener">유튜브 채널</a>에서도 보실 수 있습니다.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.getElementById('grid');
+  if (grid) {
+    const items = [...grid.querySelectorAll<HTMLElement>('article')];
+    const PAGE = Number(grid.dataset.page);
+    const q = document.getElementById('q') as HTMLInputElement;
+    const more = document.getElementById('more') as HTMLButtonElement;
+    const none = document.getElementById('none') as HTMLElement;
+    const count = document.getElementById('count') as HTMLElement;
+    let limit = PAGE;
+
+    const update = () => {
+      const term = q.value.trim().toLowerCase();
+      const matched = items.filter((el) => !term || el.dataset.title!.includes(term));
+      items.forEach((el) => (el.hidden = true));
+      matched.slice(0, limit).forEach((el) => (el.hidden = false));
+      more.hidden = matched.length <= limit;
+      none.hidden = matched.length > 0;
+      count.textContent = `${matched.length}개 영상`;
+    };
+    q.addEventListener('input', () => {
+      limit = PAGE;
+      update();
+    });
+    more.addEventListener('click', () => {
+      limit += PAGE;
+      update();
+    });
+  }
+</script>
+
+<style>
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  input {
+    flex: 1;
+    max-width: 420px;
+    padding: 12px 16px;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  input:focus {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+  }
+
+  .count {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px 22px;
+  }
+
+  h3 {
+    margin: 12px 0 2px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  time {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .more-wrap {
+    text-align: center;
+    margin-top: 36px;
+  }
+
+  .channel {
+    margin-top: 40px;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+
+  .channel a {
+    color: var(--navy-700);
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .toolbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    input {
+      max-width: none;
+    }
+  }
+</style>

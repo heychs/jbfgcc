@@ -1,6 +1,6 @@
 ---
 title: 담임목사 인사말
-photo: ""
+photo: /uploads/images/jbfgcc_01636007291.jpg
 career:
   - 순복음중부교회 담임
   - 경기동지방회 지방회장 역임

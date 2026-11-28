@@ -10,7 +10,7 @@ export const nav: NavItem[] = [
     label: '교회소개',
     href: '/about/',
     children: [
-      { label: '담임목사 인사말', href: '/about/' },
+      { label: '담임목사 소개', href: '/about/' },
       { label: '비전과 표어', href: '/about/vision/' },
       // { label: '연혁', href: '/about/history/' },
       // { label: '섬기는 사람들', href: '/about/staff/' },

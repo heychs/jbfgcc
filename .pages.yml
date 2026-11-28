@@ -74,14 +74,23 @@ content:
           media: images
 
   - name: greeting
-    label: 담임목사 인사말
+    label: 담임목사 소개
     type: file
     path: src/content/pages/greeting.md
     fields:
       - name: title
-        label: 제목
+        label: 인사말 제목
         type: string
         required: true
+      - name: photo
+        label: 사진 (세로 3:4 권장)
+        type: image
+        options:
+          media: images
+      - name: career
+        label: 이력
+        type: string
+        list: true
       - name: body
         label: 내용
         type: rich-text

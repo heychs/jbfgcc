@@ -24,6 +24,8 @@ const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
   schema: z.object({
     title: z.string(),
+    photo: z.string().optional(),
+    career: z.array(z.string()).optional(),
   }),
 });
 

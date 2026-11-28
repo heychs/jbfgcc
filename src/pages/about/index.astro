@@ -3,32 +3,150 @@ import { getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import site from '../../data/site.json';
+import { url } from '../../lib/url';
 
 const greeting = await getEntry('pages', 'greeting');
 const { Content } = greeting ? await render(greeting) : { Content: null };
+const photo = greeting?.data.photo?.trim();
+const career = greeting?.data.career ?? [];
 ---
 
-<Base title="담임목사 인사말">
-  <PageHeader eyebrow="About" title="담임목사 인사말" />
+<Base title="담임목사 소개" description={`${site.name} 담임목사 ${site.pastor}`}>
+  <PageHeader eyebrow="Senior Pastor" title="담임목사 소개" />
+
   <section class="section">
     <div class="container narrow">
-      <article class="prose">
-        {Content && <Content />}
+      <div class="profile card">
+        <div class="photo">
+          {
+            photo ? (
+              <img src={url(photo)} alt={`담임목사 ${site.pastor}`} width="360" height="480" />
+            ) : (
+              <span class="photo-ph" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="8.5" r="4" />
+                  <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" />
+                </svg>
+              </span>
+            )
+          }
+        </div>
+        <div class="info">
+          <span class="role">담임목사</span>
+          <h2>{site.pastor}</h2>
+          {
+            career.length > 0 && (
+              <ul class="career">
+                {career.map((c) => (
+                  <li>{c}</li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+      </div>
+
+      <article class="greeting">
+        <h2>{greeting?.data.title ?? '담임목사 인사말'}</h2>
+        <div class="prose">
+          {Content && <Content />}
+        </div>
+        <p class="sign">
+          {site.name} 담임목사 <strong>{site.pastor}</strong>
+        </p>
       </article>
-      <p class="sign">
-        {site.name} 담임목사 <strong>{site.pastor}</strong>
-      </p>
     </div>
   </section>
 </Base>
 
 <style>
   .narrow {
-    max-width: 760px;
+    max-width: 860px;
+  }
+
+  .profile {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 36px;
+    align-items: center;
+    padding: 28px;
+  }
+
+  .photo img,
+  .photo-ph {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 10px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-ph {
+    display: grid;
+    place-items: center;
+    background: var(--surface-alt);
+  }
+
+  .photo-ph svg {
+    width: 45%;
+    fill: none;
+    stroke: #c9c3b8;
+    stroke-width: 1.4;
+  }
+
+  .role {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+
+  .info h2 {
+    margin: 4px 0 18px;
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 4vw, 2.3rem);
+  }
+
+  .career {
+    list-style: none;
+    margin: 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 8px;
+  }
+
+  .career li {
+    position: relative;
+    padding-left: 16px;
+    color: var(--ink-soft);
+  }
+
+  .career li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .greeting {
+    margin-top: 56px;
+  }
+
+  .greeting > h2 {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
   }
 
   .sign {
-    margin-top: 48px;
+    margin-top: 40px;
     text-align: right;
     color: var(--ink-soft);
   }
@@ -38,5 +156,25 @@ const { Content } = greeting ? await render(greeting) : { Content: null };
     font-size: 1.3rem;
     color: var(--ink);
     margin-left: 6px;
+  }
+
+  @media (max-width: 640px) {
+    .profile {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .photo {
+      width: 180px;
+      margin: 0 auto;
+    }
+
+    .career {
+      text-align: left;
+      max-width: 300px;
+      margin: 0 auto;
+    }
   }
 </style>

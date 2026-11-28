@@ -123,6 +123,7 @@ content:
         fields:
           - { name: channelId, label: 채널 ID, type: string }
           - { name: handle, label: 핸들, type: string }
+          - { name: playlistId, label: 예배 영상 재생목록 ID (PL로 시작), type: string }
       - name: live
         label: 실시간 예배
         type: object

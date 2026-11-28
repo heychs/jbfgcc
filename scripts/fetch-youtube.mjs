@@ -7,6 +7,9 @@ import path from 'node:path';
 
 const site = JSON.parse(fs.readFileSync('src/data/site.json', 'utf8'));
 const CHANNEL_ID = site.youtube.channelId;
+// 재생목록 ID가 있으면 그 재생목록을, 없으면 채널 업로드 목록을 가져옵니다.
+// 일부 공개(unlisted) 영상은 채널 업로드 목록/RSS에 나오지 않으므로 재생목록을 써야 합니다.
+const PLAYLIST_ID = site.youtube.playlistId?.trim() || '';
 const OUT = path.join('src/data/youtube.json');
 const MAX_VIDEOS = 200;
 const MIN_SECONDS = 60; // 이보다 짧은 영상(쇼츠 등)은 제외
@@ -35,7 +38,7 @@ async function getJson(url) {
 
 async function fromApi(key) {
   const api = 'https://www.googleapis.com/youtube/v3';
-  const uploads = 'UU' + CHANNEL_ID.slice(2);
+  const uploads = PLAYLIST_ID || 'UU' + CHANNEL_ID.slice(2);
   const ids = [];
   let pageToken = '';
   while (ids.length < MAX_VIDEOS) {
@@ -53,7 +56,7 @@ async function fromApi(key) {
     );
     for (const v of data.items) {
       if (v.snippet.liveBroadcastContent !== 'none') continue; // 방송 중·예정 영상 제외
-      if (v.status?.privacyStatus && v.status.privacyStatus !== 'public') continue;
+      if (v.status?.privacyStatus === 'private') continue; // 공개·일부 공개만 사용
       const duration = parseDuration(v.contentDetails.duration);
       if (duration > 0 && duration < MIN_SECONDS) continue;
       const t = v.snippet.thumbnails;
@@ -71,7 +74,7 @@ async function fromApi(key) {
 }
 
 async function fromRss() {
-  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`, {
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?${PLAYLIST_ID ? `playlist_id=${PLAYLIST_ID}` : `channel_id=${CHANNEL_ID}`}`, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (compatible; church-site-builder/1.0)',
       Accept: 'application/atom+xml, application/xml;q=0.9, */*;q=0.8',

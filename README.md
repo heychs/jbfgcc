@@ -34,6 +34,7 @@ scripts/
    - 없으면 채널 RSS(최근 15개)를 씁니다.
    - 있으면 Data API로 최근 200개까지 가져오고, 1분 미만 영상(쇼츠)은 뺍니다.
    - 키는 Google Cloud Console → YouTube Data API v3 사용 설정 → 사용자 인증 정보 → API 키에서 발급합니다. 하루 무료 할당량 안에서 충분히 동작합니다.
+   - **일부 공개 영상**은 채널 업로드 목록과 RSS에 나오지 않습니다. 예배 영상을 재생목록에 모으고 `site.json`의 `youtube.playlistId`(또는 CMS → 교회 기본정보 → 유튜브)에 재생목록 ID(`PL…`)를 넣으세요.
 4. **Pages CMS 연결**: https://app.pagescms.org 에 GitHub로 로그인한 뒤 이 레포와 `main` 브랜치를 선택합니다.
 
 ## 매주 할 일

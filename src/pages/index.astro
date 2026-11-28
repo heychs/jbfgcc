@@ -422,13 +422,22 @@ const quick = [
 
   .bulletin img,
   .bulletin-ph {
-    width: 120px;
-    aspect-ratio: 1 / 1.414;
-    object-fit: cover;
-    object-position: top;
     border-radius: 8px;
     border: 1px solid var(--line);
     flex: none;
+  }
+
+  /* 주보가 가로형이든 세로형이든 비율 그대로 */
+  .bulletin img {
+    width: auto;
+    height: auto;
+    max-width: 200px;
+    max-height: 170px;
+  }
+
+  .bulletin-ph {
+    width: 120px;
+    aspect-ratio: 1 / 1.414;
   }
 
   .bulletin-ph {

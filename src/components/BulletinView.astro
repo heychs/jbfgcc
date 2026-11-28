@@ -24,9 +24,12 @@ const { Content } = await render(bulletin);
     images.length ? (
       <div class="pages">
         {images.map((src, i) => (
-          <img src={url(src)} alt={`${title} ${i + 1}쪽`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+          <a href={url(src)} target="_blank" rel="noopener" title="크게 보기">
+            <img src={url(src)} alt={`${title} ${i + 1}쪽`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+          </a>
         ))}
       </div>
+      <p class="hint">페이지를 누르면 크게 볼 수 있습니다.</p>
     ) : (
       <object class="pdf" data={pdf} type="application/pdf" aria-label={title}>
         <p class="empty">
@@ -64,6 +67,18 @@ const { Content } = await render(bulletin);
   .pages {
     display: grid;
     gap: 16px;
+  }
+
+  .pages a {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .hint {
+    margin: 12px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
   }
 
   .pages img {

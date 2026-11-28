@@ -64,9 +64,18 @@ const current = Astro.url.pathname;
     position: sticky;
     top: 0;
     z-index: 50;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* 흐림 배경은 별도 층에 둡니다. 헤더 자체에 backdrop-filter를 주면
+     모바일 메뉴(position: fixed)가 헤더 높이 안에 갇혀 잘립니다. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: rgb(255 255 255 / 94%);
     backdrop-filter: saturate(160%) blur(10px);
-    border-bottom: 1px solid var(--line);
   }
 
   .bar {

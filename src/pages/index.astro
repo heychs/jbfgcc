@@ -359,12 +359,12 @@ const quick = [
   .news-grid,
   .visit-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 40px;
   }
 
   .visit-grid {
-    grid-template-columns: 1fr 1.2fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
 
   .notice-list {
@@ -503,7 +503,7 @@ const quick = [
 
     .news-grid,
     .visit-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 

@@ -74,12 +74,12 @@ content:
           media: images
 
   - name: greeting
-    label: 담임목사 소개
+    label: 담임목사 인사말
     type: file
     path: src/content/pages/greeting.md
     fields:
       - name: title
-        label: 인사말 제목
+        label: 페이지 제목
         type: string
         required: true
       - name: photo

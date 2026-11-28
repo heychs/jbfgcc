@@ -9,10 +9,11 @@ const greeting = await getEntry('pages', 'greeting');
 const { Content } = greeting ? await render(greeting) : { Content: null };
 const photo = greeting?.data.photo?.trim();
 const career = greeting?.data.career ?? [];
+const pageTitle = greeting?.data.title || '담임목사 인사말';
 ---
 
-<Base title="담임목사 소개" description={`${site.name} 담임목사 ${site.pastor}`}>
-  <PageHeader eyebrow="Senior Pastor" title="담임목사 소개" />
+<Base title={pageTitle} description={`${site.name} 담임목사 ${site.pastor}`}>
+  <PageHeader eyebrow="Senior Pastor" title={pageTitle} />
 
   <section class="section">
     <div class="container narrow">
@@ -20,7 +21,7 @@ const career = greeting?.data.career ?? [];
         <div class="photo">
           {
             photo ? (
-              <img src={url(photo)} alt={`담임목사 ${site.pastor}`} width="360" height="480" />
+              <img src={url(photo)} alt={`담임목사 ${site.pastor}`} />
             ) : (
               <span class="photo-ph" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -47,7 +48,6 @@ const career = greeting?.data.career ?? [];
       </div>
 
       <article class="greeting">
-        <h2>{greeting?.data.title ?? '담임목사 인사말'}</h2>
         <div class="prose">
           {Content && <Content />}
         </div>
@@ -66,15 +66,16 @@ const career = greeting?.data.career ?? [];
 
   .profile {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 36px;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 28px;
     align-items: center;
-    padding: 28px;
+    padding: 22px 24px;
   }
 
   .photo img,
   .photo-ph {
     width: 100%;
+    height: auto;
     aspect-ratio: 3 / 4;
     border-radius: 10px;
     object-fit: cover;
@@ -102,18 +103,19 @@ const career = greeting?.data.career ?? [];
   }
 
   .info h2 {
-    margin: 4px 0 18px;
+    margin: 2px 0 12px;
     font-family: var(--font-serif);
-    font-size: clamp(1.8rem, 4vw, 2.3rem);
+    font-size: 1.6rem;
   }
 
   .career {
     list-style: none;
     margin: 0;
-    padding: 16px 0 0;
+    padding: 12px 0 0;
     border-top: 1px solid var(--line);
     display: grid;
-    gap: 8px;
+    gap: 4px;
+    font-size: 0.94rem;
   }
 
   .career li {
@@ -134,15 +136,7 @@ const career = greeting?.data.career ?? [];
   }
 
   .greeting {
-    margin-top: 56px;
-  }
-
-  .greeting > h2 {
-    font-family: var(--font-serif);
-    font-size: 1.4rem;
-    padding-bottom: 14px;
-    margin-bottom: 22px;
-    border-bottom: 1px solid var(--line);
+    margin-top: 44px;
   }
 
   .sign {
@@ -167,7 +161,7 @@ const career = greeting?.data.career ?? [];
     }
 
     .photo {
-      width: 180px;
+      width: 130px;
       margin: 0 auto;
     }
 

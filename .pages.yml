@@ -108,7 +108,7 @@ content:
       - { name: denomination, label: 교단명, type: string }
       - { name: pastor, label: 담임목사, type: string }
       - { name: year, label: 표어 연도, type: number }
-      - { name: motto, label: 교회표어, type: string }
+      - { name: motto, label: 교회표어 (Enter로 줄바꿈), type: text }
       - name: goals
         label: 올해 교회 목표
         type: string
@@ -117,7 +117,7 @@ content:
         label: 성경 말씀
         type: object
         fields:
-          - { name: text, label: 본문, type: text }
+          - { name: text, label: 본문 (Enter로 줄바꿈), type: text }
           - { name: ref, label: 출처, type: string }
       - name: heroImage
         label: 메인 배경 이미지 (비워두면 기본 배경)

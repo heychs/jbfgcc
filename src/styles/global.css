@@ -303,3 +303,8 @@ h3 {
     padding: 52px 0;
   }
 }
+
+/* CMS 여러 줄 입력칸의 줄바꿈을 그대로 보여줌 */
+.pre {
+  white-space: pre-line;
+}

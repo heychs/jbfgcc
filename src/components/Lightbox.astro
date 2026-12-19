@@ -1,0 +1,198 @@
+---
+// 사진 크게 보기: [data-lightbox] 링크를 누르면 화면 가득 보여 줍니다.
+// ← → 키, 화면 좌우 버튼, 휴대폰에서는 옆으로 밀기로 넘기고 Esc·닫기·바깥 누르기로 닫습니다.
+// 자바스크립트가 꺼져 있으면 링크대로 사진 파일이 열립니다.
+---
+
+<dialog class="lb" aria-label="사진 크게 보기">
+  <figure>
+    <img alt="" />
+  </figure>
+  <span class="lb-count" aria-live="polite"></span>
+  <button class="lb-btn lb-close" type="button" aria-label="닫기">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </button>
+  <button class="lb-btn lb-prev" type="button" aria-label="이전 사진">
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg>
+  </button>
+  <button class="lb-btn lb-next" type="button" aria-label="다음 사진">
+    <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+  </button>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.lb')!;
+  const img = dlg.querySelector('img')!;
+  const count = dlg.querySelector<HTMLElement>('.lb-count')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lightbox]')];
+  let index = 0;
+
+  const preload = (i: number) => {
+    const a = links[(i + links.length) % links.length];
+    if (a) new Image().src = a.href;
+  };
+
+  function show(i: number) {
+    index = (i + links.length) % links.length;
+    const a = links[index];
+    img.src = a.href;
+    img.alt = a.querySelector('img')?.alt ?? '';
+    count.textContent = `${index + 1} / ${links.length}`;
+    preload(index + 1);
+    preload(index - 1);
+  }
+
+  function open(i: number) {
+    show(i);
+    dlg.classList.toggle('single', links.length < 2);
+    dlg.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  dlg.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    img.removeAttribute('src');
+  });
+
+  links.forEach((a, i) =>
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      open(i);
+    }),
+  );
+
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(index + 1));
+  dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+  // 사진 바깥(어두운 부분)을 누르면 닫기
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || (e.target as HTMLElement).tagName === 'FIGURE') dlg.close();
+  });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+
+  // 휴대폰: 옆으로 밀어 넘기기
+  let startX = 0;
+  let startY = 0;
+  dlg.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  dlg.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+  });
+</script>
+
+<style>
+  .lb {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(10 12 18 / 94%);
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .lb::backdrop {
+    background: transparent;
+  }
+
+  .lb figure {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 56px 64px;
+  }
+
+  .lb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .lb-count {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 75%);
+  }
+
+  .lb-btn {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 12%);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .lb-btn:hover {
+    background: rgb(255 255 255 / 24%);
+  }
+
+  .lb-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lb-close {
+    top: 8px;
+    right: 10px;
+  }
+
+  .lb-prev,
+  .lb-next {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .lb-prev {
+    left: 10px;
+  }
+
+  .lb-next {
+    right: 10px;
+  }
+
+  .lb.single .lb-prev,
+  .lb.single .lb-next,
+  .lb.single .lb-count {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .lb figure {
+      padding: 56px 0;
+    }
+
+    .lb-prev,
+    .lb-next {
+      top: auto;
+      bottom: 14px;
+      transform: none;
+    }
+  }
+</style>

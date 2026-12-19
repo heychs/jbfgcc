@@ -46,9 +46,17 @@ jobs:
         if: steps.bulletins.outputs.need == 'true'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
 
+      # 갤러리 사진 → 웹용으로 줄인 사진: 변환 결과를 캐시해 두고 새 사진만 변환합니다.
+      - name: Restore gallery images
+        uses: actions/cache@v4
+        with:
+          path: public/generated/gallery
+          key: gallery-images-${{ hashFiles('public/uploads/gallery/**') }}
+          restore-keys: gallery-images-
+
       - run: npm ci
 
-      - name: Build (유튜브 영상 목록 + 주보 이미지 생성 포함)
+      - name: Build (유튜브 영상 목록 + 주보 이미지 + 갤러리 사진 변환 포함)
         run: npm run build
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}

@@ -29,4 +29,17 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { notices, bulletins, pages };
+const gallery = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/gallery' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    // 빈 칸·중복은 걸러냅니다
+    photos: z
+      .array(z.string().nullish())
+      .nullish()
+      .transform((a) => [...new Set((a ?? []).filter((p): p is string => Boolean(p?.trim())))]),
+  }),
+});
+
+export const collections = { notices, bulletins, pages, gallery };

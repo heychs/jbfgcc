@@ -1,0 +1,138 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { url, formatDate } from '../../lib/url';
+import { galleryPhoto } from '../../lib/gallery.mjs';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('gallery'))
+    .filter((a) => a.data.photos.length > 0)
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return all.map((a, i) => ({
+    params: { slug: a.id },
+    props: { album: a, newer: all[i - 1], older: all[i + 1] },
+  }));
+}
+
+const { album, newer, older } = Astro.props;
+const { Content } = await render(album);
+const photos = album.data.photos.map(galleryPhoto);
+---
+
+<Base title={album.data.title} description={`${album.data.title} · 사진 ${photos.length}장`}>
+  <PageHeader eyebrow="Gallery" title="사진 갤러리" />
+  <section class="section">
+    <div class="container">
+      <header class="head">
+        <h2>{album.data.title}</h2>
+        <p>
+          <time datetime={album.data.date.toISOString()}>{formatDate(album.data.date)}</time>
+          <span>{' · '}사진 {photos.length}장</span>
+        </p>
+        <div class="prose desc"><Content /></div>
+      </header>
+
+      <ul class="grid" data-lightbox-group>
+        {
+          photos.map((p, i) => (
+            <li>
+              <a href={url(p.large)} data-lightbox data-w={p.width} data-h={p.height}>
+                <img
+                  src={url(p.thumb)}
+                  alt={`${album.data.title} ${i + 1}`}
+                  loading={i < 12 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <nav class="pager">
+        {older ? <a href={url(`/gallery/${older.id}/`)}>← {older.data.title}</a> : <span />}
+        <a href={url('/gallery/')}>목록</a>
+        {newer ? <a href={url(`/gallery/${newer.id}/`)}>{newer.data.title} →</a> : <span />}
+      </nav>
+    </div>
+  </section>
+  <Lightbox />
+</Base>
+
+<style>
+  .head {
+    margin-bottom: 28px;
+  }
+
+  .head h2 {
+    margin: 0 0 4px;
+    font-family: var(--font-serif);
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+  }
+
+  .head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .desc:not(:empty) {
+    margin-top: 16px;
+    max-width: 760px;
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr));
+    gap: 8px;
+  }
+
+  .grid a {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-alt);
+  }
+
+  .grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s;
+  }
+
+  .grid a:hover img {
+    transform: scale(1.04);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 40px;
+    font-size: 0.92rem;
+  }
+
+  .pager a {
+    text-decoration: none;
+    color: var(--ink-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pager a:last-child {
+    text-align: right;
+  }
+
+  .pager a:nth-child(2) {
+    font-weight: 600;
+  }
+</style>

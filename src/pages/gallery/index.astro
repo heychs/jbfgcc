@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { url, formatDate } from '../../lib/url';
+import { galleryPhoto } from '../../lib/gallery.mjs';
+
+const albums = (await getCollection('gallery'))
+  .filter((a) => a.data.photos.length > 0)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Base title="사진 갤러리">
+  <PageHeader eyebrow="Gallery" title="사진 갤러리" />
+  <section class="section">
+    <div class="container">
+      {
+        albums.length ? (
+          <ul class="albums">
+            {albums.map((a, i) => {
+              const cover = galleryPhoto(a.data.photos[0]);
+              return (
+                <li>
+                  <a class="album card" href={url(`/gallery/${a.id}/`)}>
+                    <span class="cover">
+                      <img
+                        src={url(cover.thumb)}
+                        alt=""
+                        loading={i < 6 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                      <span class="count">{a.data.photos.length}장</span>
+                    </span>
+                    <span class="meta">
+                      <strong>{a.data.title}</strong>
+                      <time datetime={a.data.date.toISOString()}>{formatDate(a.data.date)}</time>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p class="empty">아직 올라온 사진이 없습니다.</p>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .albums {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 24px;
+  }
+
+  .album {
+    display: block;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition:
+      transform 0.15s,
+      border-color 0.15s;
+  }
+
+  .album:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+  }
+
+  .cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: var(--surface-alt);
+  }
+
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .count {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 55%);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .meta {
+    display: grid;
+    gap: 2px;
+    padding: 14px 18px 16px;
+  }
+
+  .meta strong {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .meta time {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

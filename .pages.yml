@@ -12,6 +12,11 @@ media:
     input: public/uploads/bulletins
     output: /uploads/bulletins
     extensions: [pdf]
+  - name: gallery
+    label: 갤러리 사진
+    input: public/uploads/gallery
+    output: /uploads/gallery
+    extensions: [jpg, jpeg, png, webp]
 
 content:
   - name: bulletins
@@ -72,6 +77,35 @@ content:
         type: rich-text
         options:
           media: images
+
+  - name: gallery
+    label: 사진 갤러리
+    type: collection
+    path: src/content/gallery
+    filename: "{year}-{month}-{day}-{hour}{minute}.md"
+    view:
+      fields: [title, date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 앨범 제목
+        type: string
+        required: true
+      - name: date
+        label: 날짜
+        type: date
+        required: true
+      - name: photos
+        label: 사진 (첫 번째 사진이 앨범 표지)
+        type: image
+        list: true
+        options:
+          media: gallery
+      - name: body
+        label: 설명 (선택)
+        type: text
 
   - name: greeting
     label: 담임목사 인사말

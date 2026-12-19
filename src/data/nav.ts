@@ -33,7 +33,7 @@ export const nav: NavItem[] = [
     children: [
       { label: '공지사항', href: '/news/' },
       { label: '금주의 주보', href: '/bulletin/' },
-      // { label: '사진 갤러리', href: '/gallery/' },
+      { label: '사진 갤러리', href: '/gallery/' },
     ],
   },
   // {

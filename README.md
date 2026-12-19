@@ -71,6 +71,8 @@ npm run build      # 유튜브 목록 + 주보 이미지 생성 후 빌드 (pdft
 
 ## 사진 갤러리
 
+> 현재 **비공개**입니다. `src/lib/gallery.mjs`의 `GALLERY_ENABLED`를 `true`로 바꾸면 메뉴와 페이지가 다시 열립니다. 비공개 동안에도 Pages CMS에서 앨범을 올려 둘 수 있습니다.
+
 - Pages CMS → **사진 갤러리**에서 앨범을 만들고 사진을 추가합니다. 첫 번째 사진이 앨범 표지가 됩니다.
 - 제목과 날짜는 비워 둬도 되고, 비워 둔 것은 화면에 나오지 않습니다. 앨범 순서는 날짜(없으면 앨범을 만든 시각) 기준 최신순입니다.
 - 사진은 `public/uploads/gallery`에 원본으로 저장되고, 빌드 때 `scripts/gallery-images.mjs`가 sharp로 줄인 사진(목록용 640px, 크게 보기용 최대 1920px, webp)을 만듭니다.

@@ -1,3 +1,5 @@
+import { GALLERY_ENABLED } from '../lib/gallery.mjs';
+
 export interface NavItem {
   label: string;
   href: string;
@@ -33,7 +35,7 @@ export const nav: NavItem[] = [
     children: [
       { label: '공지사항', href: '/news/' },
       { label: '금주의 주보', href: '/bulletin/' },
-      { label: '사진 갤러리', href: '/gallery/' },
+      ...(GALLERY_ENABLED ? [{ label: '사진 갤러리', href: '/gallery/' }] : []),
     ],
   },
   // {

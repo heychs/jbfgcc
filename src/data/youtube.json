@@ -1,1 +1,6 @@
-{ "updatedAt": null, "source": null, "videos": [] }
+{
+  "updatedAt": null,
+  "source": null,
+  "videos": [],
+  "liveLink": null
+}

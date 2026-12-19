@@ -3,6 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// 사진 갤러리를 사이트에 공개할지 여부. false면 메뉴에서 빠지고, 배포본에서 갤러리 페이지와 사진을 모두 뺍니다.
+// (Pages CMS에서 앨범을 올리는 것은 그대로 가능하므로, 미리 올려 두었다가 true로 바꾸면 바로 공개됩니다)
+export const GALLERY_ENABLED = false;
+
 export const GALLERY_SRC = 'public/uploads/gallery';
 export const GALLERY_OUT = 'public/generated/gallery';
 export const MANIFEST = path.join(GALLERY_OUT, 'manifest.json');

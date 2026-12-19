@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { GALLERY_SRC, GALLERY_OUT, MANIFEST } from '../src/lib/gallery.mjs';
+import { GALLERY_ENABLED, GALLERY_SRC, GALLERY_OUT, MANIFEST } from '../src/lib/gallery.mjs';
 
 const EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
 const THUMB_W = 640;
@@ -25,6 +25,12 @@ function walk(dir) {
 
 const files = walk(GALLERY_SRC);
 const webPath = (file) => '/' + path.relative('public', file).split(path.sep).join('/');
+
+if (process.argv.includes('--prune-dist') && !GALLERY_ENABLED) {
+  for (const d of ['gallery', 'generated/gallery', 'uploads/gallery']) fs.rmSync(path.join('dist', d), { recursive: true, force: true });
+  console.log('[gallery] 갤러리 비공개(GALLERY_ENABLED = false): 배포본에서 갤러리 페이지와 사진을 모두 뺌');
+  process.exit(0);
+}
 
 if (process.argv.includes('--prune-dist')) {
   let manifest = {};

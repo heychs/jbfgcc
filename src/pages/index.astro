@@ -28,10 +28,15 @@ const quick = [
   { label: '공지사항', href: '/news/', icon: 'M4 10v4h3l6 4V6L7 10zM16 9a4 4 0 0 1 0 6' },
   { label: '찾아오시는 길', href: '/about/location/', icon: 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z' },
 ];
+
+// 메인 배경 사진 (Pages CMS > 교회 기본정보 > 메인 배경 이미지). 사진이 있으면 글을 왼쪽에 둡니다.
+const heroImage = (site as { heroImage?: string }).heroImage?.trim() || '';
 ---
 
 <Base>
-  <section class="hero" style={site.heroImage ? `--hero-img:url('${url(site.heroImage)}')` : undefined}>
+  <section
+    class:list={['hero', { 'has-img': heroImage }]}
+    style={heroImage ? `--hero-img:url('${url(heroImage)}')` : undefined}>
     <div class="container hero-inner">
       <p class="denom">{site.denomination}</p>
       <h1>
@@ -211,6 +216,45 @@ const quick = [
   .hero-inner {
     max-width: 880px;
     text-align: center;
+  }
+
+  /* 배경 사진이 있을 때: 왼쪽은 어둡게 해서 글을 읽기 쉽게, 오른쪽(첨탑)은 밝게 */
+  .hero.has-img {
+    background:
+      linear-gradient(90deg, rgb(16 23 42 / 84%) 0%, rgb(16 23 42 / 62%) 42%, rgb(16 23 42 / 8%) 78%),
+      var(--hero-img) 70% center / cover no-repeat,
+      #1f2c4f;
+  }
+
+  .has-img .hero-inner {
+    max-width: var(--max);
+    text-align: left;
+  }
+
+  .has-img .hero-inner > * {
+    max-width: 640px;
+  }
+
+  .has-img h1 {
+    align-items: flex-start;
+  }
+
+  .has-img .motto,
+  .has-img .verse {
+    margin-left: 0;
+  }
+
+  .has-img .cta {
+    justify-content: flex-start;
+  }
+
+  @media (max-width: 720px) {
+    .hero.has-img {
+      background:
+        linear-gradient(180deg, rgb(16 23 42 / 45%) 0%, rgb(16 23 42 / 78%) 55%, rgb(16 23 42 / 88%) 100%),
+        var(--hero-img) 82% center / cover no-repeat,
+        #1f2c4f;
+    }
   }
 
   .denom {

@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import MapBox from '../../components/MapBox.astro';
 import site from '../../data/site.json';
+import { url } from '../../lib/url';
 ---
 
 <Base title="찾아오시는 길">
@@ -10,6 +11,7 @@ import site from '../../data/site.json';
   <section class="section">
     <div class="container">
       <MapBox height={440} />
+      <div class="below">
       <dl class="info card">
         <div>
           <dt>주소</dt>
@@ -20,14 +22,51 @@ import site from '../../data/site.json';
           <dd><a href={`tel:${site.phone.replace(/-/g, '')}`}>{site.phone}</a></dd>
         </div>
       </dl>
+      <figure class="spire card">
+        <img src={url('/uploads/images/spire-street.jpg')} alt="순복음중부교회 첨탑" width="1000" height="750" loading="lazy" />
+        <figcaption>멀리서도 보이는 이 첨탑을 찾아오세요.</figcaption>
+      </figure>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
+  .below {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
   .info {
-    margin: 28px 0 0;
+    margin: 0;
     padding: 8px 24px;
+  }
+
+  .spire {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .spire img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .spire figcaption {
+    padding: 12px 18px;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 720px) {
+    .below {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .info div {

@@ -1,7 +1,6 @@
 // public/uploads/gallery 의 사진을 웹용으로 줄입니다 (sharp 사용).
 // 결과: public/generated/gallery/<내용 해시>/thumb.webp (목록용), large.webp (크게 보기용) + manifest.json
 // - 휴대폰 사진의 회전 정보를 반영하고, 촬영 위치 등 메타데이터는 지웁니다.
-// - 사진 찍은 날짜(EXIF)를 읽어 두어, 날짜를 비워 둔 앨범의 날짜로 씁니다.
 // - 이미 변환된 사진은 건너뜁니다 (CI에서는 캐시로 보관).
 //
 //   node scripts/gallery-images.mjs              변환
@@ -10,25 +9,11 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import exifReader from 'exif-reader';
 import { GALLERY_SRC, GALLERY_OUT, MANIFEST } from '../src/lib/gallery.mjs';
 
 const EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
 const THUMB_W = 640;
 const LARGE_MAX = 1920;
-
-/** 사진 찍은 날짜 'YYYY-MM-DD' (EXIF 시각은 찍은 곳의 현지 시각이므로 그대로 씁니다). 없으면 null */
-async function takenDate(file) {
-  try {
-    const { exif } = await sharp(file).metadata();
-    if (!exif) return null;
-    const e = exifReader(exif);
-    const d = e.Photo?.DateTimeOriginal ?? e.Photo?.DateTimeDigitized ?? e.Image?.DateTime;
-    return d instanceof Date && !isNaN(d) && d.getUTCFullYear() > 1990 ? d.toISOString().slice(0, 10) : null;
-  } catch {
-    return null;
-  }
-}
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -85,15 +70,11 @@ for (const file of files) {
         .resize({ width: THUMB_W, withoutEnlargement: true })
         .webp({ quality: 72 })
         .toFile(path.join(out, 'thumb.webp'));
-      fs.writeFileSync(metaFile, JSON.stringify({ width: large.width, height: large.height, taken: await takenDate(file) }));
+      fs.writeFileSync(metaFile, JSON.stringify({ width: large.width, height: large.height }));
       made++;
     }
-    let meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    if (!('taken' in meta)) {
-      meta = { ...meta, taken: await takenDate(file) };
-      fs.writeFileSync(metaFile, JSON.stringify(meta));
-    }
-    manifest[webPath(file)] = { key, ...meta };
+    const { width, height } = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+    manifest[webPath(file)] = { key, width, height };
   } catch (err) {
     console.warn(`[gallery] ${file} 변환 실패: ${err.message}`);
     fs.rmSync(out, { recursive: true, force: true });

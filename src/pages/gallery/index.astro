@@ -3,16 +3,12 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { url, formatDate } from '../../lib/url';
-import { galleryPhoto, albumDate } from '../../lib/gallery.mjs';
+import { galleryPhoto, albumOrder } from '../../lib/gallery.mjs';
 
 const albums = (await getCollection('gallery'))
   .filter((a) => a.data.photos.length > 0)
-  .map((a) => {
-    const date = albumDate(a);
-    const title = a.data.title?.trim() || '';
-    return { id: a.id, photos: a.data.photos, date, title: title || formatDate(date), hasTitle: Boolean(title) };
-  })
-  .sort((a, b) => b.date.getTime() - a.date.getTime());
+  .sort((a, b) => albumOrder(b) - albumOrder(a))
+  .map((a) => ({ id: a.id, photos: a.data.photos, date: a.data.date, title: a.data.title?.trim() || '' }));
 ---
 
 <Base title="사진 갤러리">
@@ -36,10 +32,12 @@ const albums = (await getCollection('gallery'))
                       />
                       <span class="count">{a.photos.length}장</span>
                     </span>
-                    <span class="meta">
-                      <strong>{a.title}</strong>
-                      {a.hasTitle && <time datetime={a.date.toISOString()}>{formatDate(a.date)}</time>}
-                    </span>
+                    {(a.title || a.date) && (
+                      <span class="meta">
+                        {a.title && <strong>{a.title}</strong>}
+                        {a.date && <time datetime={a.date.toISOString()}>{formatDate(a.date)}</time>}
+                      </span>
+                    )}
                   </a>
                 </li>
               );

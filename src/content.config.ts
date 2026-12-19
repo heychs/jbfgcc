@@ -32,7 +32,7 @@ const pages = defineCollection({
 const gallery = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/gallery' }),
   schema: z.object({
-    // 제목·날짜는 비워 둘 수 있습니다 (src/lib/gallery.mjs의 albumDate 참고)
+    // 제목·날짜는 비워 둘 수 있고, 비워 두면 화면에 보여 주지 않습니다
     title: z.string().nullish(),
     date: z.preprocess((v) => (v === '' || v == null ? undefined : v), z.coerce.date().optional()),
     // 빈 칸·중복은 걸러냅니다

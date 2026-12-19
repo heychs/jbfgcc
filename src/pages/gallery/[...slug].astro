@@ -4,16 +4,18 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { url, formatDate } from '../../lib/url';
-import { galleryPhoto, albumDate } from '../../lib/gallery.mjs';
+import { galleryPhoto, albumOrder } from '../../lib/gallery.mjs';
 
 export async function getStaticPaths() {
   const all = (await getCollection('gallery'))
     .filter((a) => a.data.photos.length > 0)
+    .sort((a, b) => albumOrder(b) - albumOrder(a))
     .map((entry) => {
-      const date = albumDate(entry);
-      return { entry, date, title: entry.data.title?.trim() || formatDate(date) };
-    })
-    .sort((a, b) => b.date.getTime() - a.date.getTime());
+      const title = entry.data.title?.trim() || '';
+      const date = entry.data.date;
+      // 이전·다음 앨범 링크 글자: 제목 → 날짜, 둘 다 없으면 '이전 앨범'·'다음 앨범'
+      return { entry, title, date, label: title || (date ? formatDate(date) : '') };
+    });
   return all.map((a, i) => ({
     params: { slug: a.entry.id },
     props: { album: a, newer: all[i - 1], older: all[i + 1] },
@@ -23,17 +25,17 @@ export async function getStaticPaths() {
 const { album, newer, older } = Astro.props;
 const { Content } = await render(album.entry);
 const photos = album.entry.data.photos.map(galleryPhoto);
-const hasTitle = Boolean(album.entry.data.title?.trim());
+const { title, date } = album;
 ---
 
-<Base title={album.title} description={`${album.title} · 사진 ${photos.length}장`}>
+<Base title={title || '사진 갤러리'} description={`${title || '사진 갤러리'} · 사진 ${photos.length}장`}>
   <PageHeader eyebrow="Gallery" title="사진 갤러리" />
   <section class="section">
     <div class="container">
       <header class="head">
-        <h2>{album.title}</h2>
+        {title && <h2>{title}</h2>}
         <p>
-          {hasTitle && <time datetime={album.date.toISOString()}>{formatDate(album.date)} · </time>}
+          {date && <time datetime={date.toISOString()}>{formatDate(date)} · </time>}
           <span>사진 {photos.length}장</span>
         </p>
         <div class="prose desc"><Content /></div>
@@ -46,7 +48,7 @@ const hasTitle = Boolean(album.entry.data.title?.trim());
               <a href={url(p.large)} data-lightbox data-w={p.width} data-h={p.height}>
                 <img
                   src={url(p.thumb)}
-                  alt={`${album.title} ${i + 1}`}
+                  alt={`${title || '사진'} ${i + 1}`}
                   loading={i < 12 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
@@ -57,9 +59,9 @@ const hasTitle = Boolean(album.entry.data.title?.trim());
       </ul>
 
       <nav class="pager">
-        {older ? <a href={url(`/gallery/${older.entry.id}/`)}>← {older.title}</a> : <span />}
+        {older ? <a href={url(`/gallery/${older.entry.id}/`)}>← {older.label || '이전 앨범'}</a> : <span />}
         <a href={url('/gallery/')}>목록</a>
-        {newer ? <a href={url(`/gallery/${newer.entry.id}/`)}>{newer.title} →</a> : <span />}
+        {newer ? <a href={url(`/gallery/${newer.entry.id}/`)}>{newer.label || '다음 앨범'} →</a> : <span />}
       </nav>
     </div>
   </section>

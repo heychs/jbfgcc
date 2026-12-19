@@ -139,6 +139,7 @@ content:
         fields:
           - { name: title, label: 예배명, type: string }
           - { name: label, label: 표시 시간, type: string }
+          - { name: url, label: "방송 링크 (일부 공개로 송출할 때 유튜브 공유 링크를 붙여넣기, 공개 방송이면 비워둬도 됨)", type: string }
           - name: windows
             label: 생방송 표시 시간대 (한국 시간, 요일 0=주일)
             type: object

@@ -1,11 +1,14 @@
 ---
 // 실시간 예배 영역
 // - 예배 시간대(site.json live.windows, 한국 시간)에는 채널의 현재 생방송을 바로 재생
+//   · CMS에 '방송 링크'가 있으면 그 영상을 재생 (일부 공개 방송은 채널 자동 찾기로 안 잡힘)
+//   · 빌드 때 이미 끝난 방송으로 확인된 링크는 무시하고 채널 자동 찾기로 돌아감
 // - 그 외에는 가장 최근 예배 영상과 다음 실시간 예배 안내를 보여줌
 import LiteYouTube from './LiteYouTube.astro';
 import site from '../data/site.json';
 import yt from '../data/youtube.json';
 import { formatDate } from '../lib/url';
+import { youtubeId } from '../lib/youtube-id.mjs';
 
 interface Props {
   compact?: boolean;
@@ -13,7 +16,16 @@ interface Props {
 const { compact = false } = Astro.props;
 
 const channelId = site.youtube.channelId;
-const liveUrl = `https://www.youtube.com/channel/${channelId}/live`;
+const linkId = youtubeId((site.live as { url?: string }).url);
+const linkStatus = (yt as { liveLink?: { id: string; status: string } | null }).liveLink;
+const linkEnded = linkStatus?.id === linkId && ['ended', 'missing'].includes(linkStatus.status);
+const videoId = linkId && !linkEnded ? linkId : '';
+const embedUrl = videoId
+  ? `https://www.youtube.com/embed/${videoId}?rel=0`
+  : `https://www.youtube.com/embed/live_stream?channel=${channelId}&rel=0`;
+const liveUrl = videoId
+  ? `https://www.youtube.com/watch?v=${videoId}`
+  : `https://www.youtube.com/channel/${channelId}/live`;
 const channelUrl = `https://www.youtube.com/channel/${channelId}`;
 const latest = (yt.videos as { id: string; title: string; published: string; thumbnail: string }[])[0];
 ---
@@ -22,7 +34,7 @@ const latest = (yt.videos as { id: string; title: string; published: string; thu
   <div class="player">
     <div class="live-on video-frame">
       <iframe
-        data-src={`https://www.youtube.com/embed/live_stream?channel=${channelId}&rel=0`}
+        data-src={embedUrl}
         title={`${site.name} 실시간 예배`}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowfullscreen></iframe>

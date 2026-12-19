@@ -4,6 +4,7 @@
 // 실패하면 기존 파일을 그대로 두고 빌드를 계속합니다.
 import fs from 'node:fs';
 import path from 'node:path';
+import { youtubeId } from '../src/lib/youtube-id.mjs';
 
 const site = JSON.parse(fs.readFileSync('src/data/site.json', 'utf8'));
 const CHANNEL_ID = site.youtube.channelId;
@@ -14,6 +15,8 @@ const OUT = path.join('src/data/youtube.json');
 // 재생목록은 '재생목록 순서'로 내려오므로(오래된 영상이 앞일 수 있음) 끝까지 받은 뒤 날짜로 정렬합니다.
 const MAX_PAGES = 100; // 안전장치: 50개 × 100쪽 = 5,000개
 const MIN_SECONDS = 60; // 이보다 짧은 영상(쇼츠 등)은 제외
+// CMS에 붙여넣은 이번 주 방송 링크 (일부 공개 방송용)
+const LIVE_LINK_ID = youtubeId(site.live?.url);
 
 const decode = (s) =>
   s
@@ -105,15 +108,42 @@ async function fromRss() {
     .map(({ link, ...v }) => v);
 }
 
+// 붙여넣은 방송 링크의 상태: live(방송 중) · upcoming(예정) · ended(끝남) · missing(비공개/삭제) · unknown(확인 못 함)
+// 끝난 방송 링크는 다음 주에 무시되므로, 매주 링크를 지우지 않아도 지난 방송이 잘못 뜨지 않습니다.
+async function liveLinkStatus(key) {
+  if (!LIVE_LINK_ID) return null;
+  if (!key) return { id: LIVE_LINK_ID, status: 'unknown' };
+  try {
+    const data = await getJson(
+      `https://www.googleapis.com/youtube/v3/videos?part=snippet,liveStreamingDetails,status&id=${LIVE_LINK_ID}&key=${key}`,
+    );
+    const v = data.items?.[0];
+    if (!v || v.status?.privacyStatus === 'private') return { id: LIVE_LINK_ID, status: 'missing' };
+    const b = v.snippet.liveBroadcastContent;
+    const status = b === 'live' ? 'live' : b === 'upcoming' ? 'upcoming' : 'ended';
+    return { id: LIVE_LINK_ID, status };
+  } catch (err) {
+    console.warn(`[youtube] 방송 링크 확인 실패: ${err.message}`);
+    return { id: LIVE_LINK_ID, status: 'unknown' };
+  }
+}
+
+const key = process.env.YOUTUBE_API_KEY;
+const liveLink = await liveLinkStatus(key);
+if (liveLink) console.log(`[youtube] 방송 링크 ${liveLink.id}: ${liveLink.status}`);
+const write = (data) => fs.writeFileSync(OUT, JSON.stringify({ ...data, liveLink }, null, 2) + '\n');
+
 try {
-  const key = process.env.YOUTUBE_API_KEY;
   const source = key ? 'api' : 'rss';
   const videos = key ? await fromApi(key) : await fromRss();
   if (videos.length === 0) throw new Error(`${source}에서 영상을 하나도 받지 못했습니다`);
   videos.sort((a, b) => new Date(b.published) - new Date(a.published));
-  fs.writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), source, videos }, null, 2) + '\n');
+  write({ updatedAt: new Date().toISOString(), source, videos });
   const d = (v) => v.published.slice(0, 10);
   console.log(`[youtube] ${source}: ${videos.length}개 영상 저장 (최신 ${d(videos[0])}, 가장 오래된 ${d(videos.at(-1))})`);
 } catch (err) {
-  console.warn(`[youtube] 가져오기 실패, 기존 데이터를 유지합니다: ${err.message}`);
+  console.warn(`[youtube] 가져오기 실패, 기존 영상 목록을 유지합니다: ${err.message}`);
+  try {
+    write(JSON.parse(fs.readFileSync(OUT, 'utf8')));
+  } catch {}
 }

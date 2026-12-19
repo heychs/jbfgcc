@@ -3,31 +3,54 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Motto from '../../components/Motto.astro';
 import site from '../../data/site.json';
+
+// Pages CMS에서 비워 둔 항목은 보여 주지 않습니다.
+const motto = (site.motto as string | null)?.trim() || '';
+const verse = site.verse as { text?: string | null; ref?: string | null } | null;
+const verseText = verse?.text?.trim() || '';
+const verseRef = verse?.ref?.trim() || '';
+const goals = ((site.goals as (string | null)[] | null) ?? []).filter((g): g is string => Boolean(g?.trim()));
 ---
 
 <Base title="비전과 표어">
   <PageHeader eyebrow="Vision" title="비전과 표어" />
   <section class="section">
     <div class="container narrow">
-      <div class="block">
-        <span class="eyebrow">{site.year} 교회표어</span>
-        <p class="motto"><Motto text={site.motto} /></p>
-      </div>
+      {
+        motto && (
+          <div class="block">
+            <span class="eyebrow">{site.year} 교회표어</span>
+            <p class="motto">
+              <Motto text={motto} />
+            </p>
+          </div>
+        )
+      }
 
-      <div class="block">
-        <span class="eyebrow">{site.year} 교회 목표</span>
-        <ol class="goals">
-          {site.goals.map((g) => <li>{g}</li>)}
-        </ol>
-      </div>
+      {
+        goals.length > 0 && (
+          <div class="block">
+            <span class="eyebrow">{site.year} 교회 목표</span>
+            <ol class="goals">
+              {goals.map((g) => (
+                <li>{g}</li>
+              ))}
+            </ol>
+          </div>
+        )
+      }
 
-      <div class="block">
-        <span class="eyebrow">말씀</span>
-        <blockquote>
-          <p class="pre">{site.verse.text}</p>
-          <cite>{site.verse.ref}</cite>
-        </blockquote>
-      </div>
+      {
+        verseText && (
+          <div class="block">
+            <span class="eyebrow">말씀</span>
+            <blockquote>
+              <p class="pre">{verseText}</p>
+              {verseRef && <cite>{verseRef}</cite>}
+            </blockquote>
+          </div>
+        )
+      }
     </div>
   </section>
 </Base>

@@ -29,6 +29,13 @@ const quick = [
   { label: '찾아오시는 길', href: '/about/location/', icon: 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z' },
 ];
 
+// 교회표어·말씀·목표는 Pages CMS에서 비워 두면 해당 부분을 보여 주지 않습니다.
+const motto = (site.motto as string | null)?.trim() || '';
+const verse = site.verse as { text?: string | null; ref?: string | null } | null;
+const verseText = verse?.text?.trim() || '';
+const verseRef = verse?.ref?.trim() || '';
+const goals = ((site.goals as (string | null)[] | null) ?? []).filter((g): g is string => Boolean(g?.trim()));
+
 // 메인 배경 사진 (Pages CMS > 교회 기본정보 > 메인 배경 이미지). 사진이 있으면 글을 왼쪽에 둡니다.
 const heroImage = (site as { heroImage?: string }).heroImage?.trim() || '';
 ---
@@ -43,14 +50,24 @@ const heroImage = (site as { heroImage?: string }).heroImage?.trim() || '';
         <span class="ko">{site.name}</span>
         <span class="en">{site.nameEn}</span>
       </h1>
-      <div class="motto">
-        <span class="year">{site.year} 교회표어</span>
-        <p><Motto text={site.motto} /></p>
-      </div>
-      <blockquote class="verse">
-        <p class="pre">{site.verse.text}</p>
-        <cite>{site.verse.ref}</cite>
-      </blockquote>
+      {
+        motto && (
+          <div class="motto">
+            <span class="year">{site.year} 교회표어</span>
+            <p>
+              <Motto text={motto} />
+            </p>
+          </div>
+        )
+      }
+      {
+        verseText && (
+          <blockquote class="verse">
+            <p class="pre">{verseText}</p>
+            {verseRef && <cite>{verseRef}</cite>}
+          </blockquote>
+        )
+      }
       <div class="cta">
         <a class="btn btn-primary" href={url('/worship/live/')}><span class="live-dot"></span> 실시간 예배</a>
         <a class="btn btn-ghost" href={url('/worship/')}>예배 안내</a>
@@ -77,6 +94,7 @@ const heroImage = (site as { heroImage?: string }).heroImage?.trim() || '';
     }
   </nav>
 
+  {goals.length > 0 && (
   <section class="section goals-section">
     <div class="container">
       <div class="section-head">
@@ -88,7 +106,7 @@ const heroImage = (site as { heroImage?: string }).heroImage?.trim() || '';
       </div>
       <ol class="goals">
         {
-          site.goals.map((g, i) => (
+          goals.map((g, i) => (
             <li class="card">
               <span class="num">{String(i + 1).padStart(2, '0')}</span>
               <p>{g}</p>
@@ -98,6 +116,7 @@ const heroImage = (site as { heroImage?: string }).heroImage?.trim() || '';
       </ol>
     </div>
   </section>
+  )}
 
   <section class="section section-alt">
     <div class="container news-grid">

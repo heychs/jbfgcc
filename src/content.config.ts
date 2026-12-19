@@ -32,8 +32,9 @@ const pages = defineCollection({
 const gallery = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/gallery' }),
   schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
+    // 제목·날짜는 비워 둘 수 있습니다 (src/lib/gallery.mjs의 albumDate 참고)
+    title: z.string().nullish(),
+    date: z.preprocess((v) => (v === '' || v == null ? undefined : v), z.coerce.date().optional()),
     // 빈 칸·중복은 걸러냅니다
     photos: z
       .array(z.string().nullish())

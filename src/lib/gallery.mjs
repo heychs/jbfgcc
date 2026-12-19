@@ -27,7 +27,7 @@ function manifest() {
   return cache;
 }
 
-/** @returns {{ src: string, thumb: string, large: string, width?: number, height?: number }} (base 제외 경로) */
+/** @returns {{ src: string, thumb: string, large: string, width?: number, height?: number, taken?: string | null }} (base 제외 경로) */
 export function galleryPhoto(p) {
   const src = normalizePhoto(p);
   const m = manifest()[src];
@@ -38,5 +38,22 @@ export function galleryPhoto(p) {
     large: `/generated/gallery/${m.key}/large.webp`,
     width: m.width,
     height: m.height,
+    taken: m.taken,
   };
+}
+
+/**
+ * 앨범 날짜: 직접 넣은 날짜 → 사진 찍은 날짜 중 가장 이른 날 → 앨범을 만든 날(파일 이름) 순으로 정합니다.
+ * @param {{ id: string, data: { date?: Date | null, photos: string[] } }} album
+ */
+export function albumDate(album) {
+  if (album.data.date) return album.data.date;
+  const taken = album.data.photos
+    .map((p) => galleryPhoto(p).taken)
+    .filter(Boolean)
+    .sort()[0];
+  if (taken) return new Date(`${taken}T00:00:00+09:00`);
+  const m = album.id.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00+09:00`);
+  return new Date();
 }

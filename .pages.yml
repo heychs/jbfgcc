@@ -90,13 +90,11 @@ content:
         order: desc
     fields:
       - name: title
-        label: 앨범 제목
+        label: 앨범 제목 (비워두면 날짜로 표시)
         type: string
-        required: true
       - name: date
-        label: 날짜
+        label: 날짜 (비워두면 사진 찍은 날짜)
         type: date
-        required: true
       - name: photos
         label: 사진 (첫 번째 사진이 앨범 표지)
         type: image

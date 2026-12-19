@@ -3,11 +3,16 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { url, formatDate } from '../../lib/url';
-import { galleryPhoto } from '../../lib/gallery.mjs';
+import { galleryPhoto, albumDate } from '../../lib/gallery.mjs';
 
 const albums = (await getCollection('gallery'))
   .filter((a) => a.data.photos.length > 0)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  .map((a) => {
+    const date = albumDate(a);
+    const title = a.data.title?.trim() || '';
+    return { id: a.id, photos: a.data.photos, date, title: title || formatDate(date), hasTitle: Boolean(title) };
+  })
+  .sort((a, b) => b.date.getTime() - a.date.getTime());
 ---
 
 <Base title="사진 갤러리">
@@ -18,7 +23,7 @@ const albums = (await getCollection('gallery'))
         albums.length ? (
           <ul class="albums">
             {albums.map((a, i) => {
-              const cover = galleryPhoto(a.data.photos[0]);
+              const cover = galleryPhoto(a.photos[0]);
               return (
                 <li>
                   <a class="album card" href={url(`/gallery/${a.id}/`)}>
@@ -29,11 +34,11 @@ const albums = (await getCollection('gallery'))
                         loading={i < 6 ? 'eager' : 'lazy'}
                         decoding="async"
                       />
-                      <span class="count">{a.data.photos.length}장</span>
+                      <span class="count">{a.photos.length}장</span>
                     </span>
                     <span class="meta">
-                      <strong>{a.data.title}</strong>
-                      <time datetime={a.data.date.toISOString()}>{formatDate(a.data.date)}</time>
+                      <strong>{a.title}</strong>
+                      {a.hasTitle && <time datetime={a.date.toISOString()}>{formatDate(a.date)}</time>}
                     </span>
                   </a>
                 </li>

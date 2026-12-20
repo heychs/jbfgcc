@@ -39,6 +39,7 @@ const current = Astro.url.pathname;
     <div class="actions">
       <a class="live-btn" href={url('/worship/live/')}>
         <span class="live-dot"></span>
+        <span class="live-tag">LIVE</span>
         <span class="live-text">실시간 예배</span>
       </a>
       <button class="menu-btn" type="button" aria-controls="gnb" aria-expanded="false" aria-label="메뉴 열기">
@@ -94,6 +95,7 @@ const current = Astro.url.pathname;
   }
 
   .brand-ko {
+    white-space: nowrap;
     font-family: var(--font-serif);
     font-weight: 700;
     font-size: 1.25rem;
@@ -101,6 +103,7 @@ const current = Astro.url.pathname;
   }
 
   .brand-en {
+    white-space: nowrap;
     font-size: 0.58rem;
     letter-spacing: 0.08em;
     color: var(--muted);
@@ -201,8 +204,17 @@ const current = Astro.url.pathname;
     color: var(--live);
   }
 
+  .live-tag {
+    display: none;
+  }
+
+  :global(.is-live) .live-tag {
+    display: inline;
+  }
+
   :global(.is-live) .live-text::before {
-    content: 'LIVE · ';
+    content: '· ';
+    margin-left: -3px;
   }
 
   .menu-btn {
@@ -294,8 +306,15 @@ const current = Astro.url.pathname;
     }
   }
 
-  @media (max-width: 420px) {
+  @media (max-width: 600px) {
     .brand-en {
+      display: none;
+    }
+  }
+
+  @media (max-width: 420px) {
+    /* 좁은 화면에서 생방송 중일 때는 'LIVE'만 표시해 교회 이름이 두 줄로 밀리지 않게 */
+    :global(.is-live) .live-text {
       display: none;
     }
 
